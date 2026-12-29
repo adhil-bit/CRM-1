@@ -28,7 +28,7 @@ function useHash() {
 }
 function useTheme() {
   const start = () => { try { return localStorage.getItem('studio-crm.theme') } catch { return null } }
-  const [t, set] = useState(() => start() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+  const [t, set] = useState(() => start() || document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
   useEffect(() => { document.documentElement.dataset.look = t }, [t])
   return [t, () => { const n = t === 'dark' ? 'light' : 'dark'; set(n); try { localStorage.setItem('studio-crm.theme', n) } catch { /* not remembered */ } }]
 }
