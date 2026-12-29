@@ -5,4 +5,4 @@ compatibility_date = "2026-10-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "studio-crm"
-database_id = "SET_AFTER_CREATING_THE_DATABASE"
+database_id = "a7bb85dc-7552-4d4a-82a6-6bc8f9ad4f81"
