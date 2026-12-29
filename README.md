@@ -5,6 +5,7 @@ Clients, projects, tasks, site visits, materials, suppliers, finance, payroll, t
 - **Website:** React, hosted on Vercel
 - **API, database, logins and files:** Cloudflare Worker with a D1 database
 - **Design guide and feature ideas:** [DESIGN.md](DESIGN.md)
+- **Continuing in another chat or editor:** [HANDOFF.md](HANDOFF.md)
 
 ## Run it on your computer
 
