@@ -1,0 +1,8 @@
+name = "studio-crm"
+main = "worker/index.js"
+compatibility_date = "2026-10-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studio-crm"
+database_id = "SET_AFTER_CREATING_THE_DATABASE"
