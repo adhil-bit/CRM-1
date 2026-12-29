@@ -1,3 +1,5 @@
+import { readPin } from './places.js'
+
 // Every record type in one place. Forms, tables, search, CSV and Excel export are all generated from this.
 export const PROJECT_STATUS = ['New', 'Planning', 'Design', 'Approval', 'Procurement', 'Execution', 'Installation', 'Quality Check', 'In Progress', 'Completed', 'On Hold', 'Cancelled']
 export const TASK_STATUS = ['Not Started', 'In Progress', 'Under Review', 'On Hold', 'Completed', 'Blocked']
@@ -77,7 +79,7 @@ export const ENTITIES = {
   },
   visits: {
     section: 'visits', one: 'visit', many: 'Site visits', title: 'purpose', files: true,
-    cols: ['purpose', 'project', 'date', 'time', 'assignee', 'location', 'follow_up'],
+    cols: ['purpose', 'project', 'date', 'time', 'assignee', 'location', 'pin', 'follow_up'],
     fields: [
       f('purpose', 'Purpose', 'text', { req: true, wide: true }),
       f('project', 'Project', 'ref', { ref: 'projects' }),
@@ -85,6 +87,7 @@ export const ENTITIES = {
       f('date', 'Visit date', 'date', { req: true, def: 'today' }),
       f('time', 'Time', 'time'),
       f('location', 'Site location', 'text', { wide: true }),
+      f('pin', 'Map location', 'place', { fills: 'location' }),
       f('checklist', 'Inspection checklist', 'long'),
       f('report', 'Visit report', 'long'),
       f('issues', 'Issues identified', 'long'),
@@ -249,6 +252,7 @@ export function validate(entity, r) {
     } else if (!empty && x.t === 'date' && !/^\d{4}-\d\d-\d\d$/.test(v)) e[x.k] = 'Enter a full date.'
     else if (!empty && x.t === 'month' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) e[x.k] = 'Enter a month.'
     else if (!empty && x.t === 'select' && !x.opts.includes(v)) e[x.k] = 'Choose one from the list.'
+    else if (!empty && x.t === 'place' && !readPin(v)) e[x.k] = 'Pick the location on the map again.'
     else if (typeof v === 'string' && v.length > 20000) e[x.k] = 'This is too long. Keep it under 20,000 characters.'
     else if (!empty && x.t === 'email' && !/^\S+@\S+\.\S+$/.test(v)) e[x.k] = 'Check the email address.'
     if (!e[x.k] && x.after && v && r[x.after] && v < r[x.after]) {

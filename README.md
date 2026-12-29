@@ -38,6 +38,10 @@ Change the studio name with the `STUDIO_NAME` environment variable.
 - Passwords are stretched in the browser (PBKDF2, 600,000 rounds) and stored only as a salted hash. Ten wrong tries lock an email for 15 minutes.
 - Files are private, up to 4 MB each, and stored in D1. Move them to Cloudflare R2 if you expect many photos.
 
+## Maps
+
+No API key or account is needed. The map and place search come from OpenStreetMap, and share links are ordinary Google Maps links. Searched addresses are sent to OpenStreetMap's public search service, which is meant for light use (about one search a second). If the studio grows past that, change the address in `src/lib/places.js` to a paid or self-hosted service.
+
 ## How money is counted
 
 - **Received:** finance entries of type "Payment received" marked Paid.

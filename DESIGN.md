@@ -51,6 +51,7 @@ A status always shows an icon and a word next to its colour, so nobody has to re
 | `Grid` | `src/ui/Table.jsx` | Any table with sorting and totals. Becomes cards on phones |
 | `Board` | `src/ui/Table.jsx` | Drag-and-drop columns, with a "Move to" menu for phones |
 | `RecordForm` | `src/ui/RecordForm.jsx` | The side panel to add and edit anything, with files |
+| `PlaceField` | `src/ui/PlaceField.jsx` | Map location with search, pin and share link. Add a field of type `place` to use it on another form |
 | `Panel`, `PageHead`, `Tabs`, `Status` | `src/ui/kit.jsx` | Page structure |
 | `FloorPlan`, `MonthColumns`, `Bars`, `Budgets` | `src/ui/charts.jsx` | Charts |
 

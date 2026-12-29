@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import Reports from './pages/Reports.jsx'
 import { Clients, Finance, Materials, NoAccess, Payroll, Projects, Suppliers, Tasks, Team, Visits } from './pages/Sections.jsx'
 import { Invite, SignIn } from './pages/Login.jsx'
+import 'leaflet/dist/leaflet.css'
 import './app.css'
 
 const NAV = [

@@ -22,6 +22,8 @@ const options = {
   format: 'esm',
   target: 'es2022',
   jsx: 'automatic',
+  splitting: !single, // the map library loads only when a map is opened
+  loader: { '.png': 'dataurl' },
   minify: !serve,
   sourcemap: serve,
   define: {

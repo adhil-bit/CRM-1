@@ -5,6 +5,7 @@ import { MAX_FILE } from '../lib/rules.js'
 import { advanceLeft } from '../lib/calc.js'
 import * as F from '../lib/format.js'
 import { adapter, useStore } from '../store.jsx'
+import PlaceField from './PlaceField.jsx'
 import { CloseButton, Dialog, useBusy } from './kit.jsx'
 
 export default function RecordForm() {
@@ -51,9 +52,9 @@ function Sheet({ entity, row, preset }) {
       <form onSubmit={submit} noValidate>
         <header><h2>{name || `Add ${e.one}`}</h2><CloseButton onClick={close} /></header>
         <div className="sheet-body" ref={body}>
-          <fieldset disabled={!edit || busy} className="grid">
-            {e.fields.filter((x) => !x.when || x.when(v)).map((x) => <Field key={x.k} x={x} v={v[x.k]} set={(y) => set(x.k, y)} error={errors[x.k]} self={row?.id} />)}
-          </fieldset>
+          <div className="grid">
+            {e.fields.filter((x) => !x.when || x.when(v)).map((x) => <Field key={x.k} x={x} v={v[x.k]} set={(y) => set(x.k, y)} error={errors[x.k]} self={row?.id} off={!edit || busy} all={v} title={name || v[e.title]} fill={(k, y) => setV((o) => (o[k] ? o : { ...o, [k]: y }))} />)}
+          </div>
           {owed > 0 && <p className="hint">Advance still to recover: {F.money(owed)}</p>}
           {e.files && (row ? <Files entity={entity} id={row.id} edit={edit} /> : <p className="hint">You can attach files after saving.</p>)}
         </div>
@@ -68,11 +69,12 @@ function Sheet({ entity, row, preset }) {
   )
 }
 
-function Field({ x, v, set, error, self }) {
+function Field({ x, v, set, error, self, off, all, title, fill }) {
   const s = useStore(), id = useId()
-  const p = { id, 'data-k': x.k, 'aria-invalid': !!error || undefined, 'aria-describedby': error || x.hint ? `${id}-h` : undefined }
+  const p = { id, disabled: off, 'data-k': x.k, 'aria-invalid': !!error || undefined, 'aria-describedby': error || x.hint ? `${id}-h` : undefined }
   const on = (e) => set(e.target.value)
   let control
+  if (x.t === 'place') return <PlaceField label={x.label} v={v} set={set} off={off} title={title} address={all[x.fills]} fillAddress={(a) => fill(x.fills, a)} />
   if (x.t === 'long') control = <textarea {...p} rows={3} value={v ?? ''} onChange={on} />
   else if (x.t === 'select') control = <select {...p} value={v ?? ''} onChange={on}>{(x.blank || !v) && <option value="">Not set</option>}{x.opts.map((o) => <option key={o}>{o}</option>)}</select>
   else if (x.t === 'ref') {
@@ -80,8 +82,8 @@ function Field({ x, v, set, error, self }) {
     control = <select {...p} value={v ?? ''} onChange={on}><option value="">{x.req ? 'Choose' : 'None'}</option>{list.map((r) => <option key={r.id} value={r.id}>{(r.name || r.title) + (r.code ? ` (${r.code})` : '')}</option>)}</select>
   } else if (x.t === 'refs') {
     const list = v || [], people = s.db[x.ref].filter((r) => r.active || list.includes(r.id))
-    return <div className="field wide" role="group" aria-label={x.label}><span className="label">{x.label}</span><div className="chips">{people.map((r) => <label key={r.id}><input type="checkbox" checked={list.includes(r.id)} onChange={(e) => set(e.target.checked ? [...list, r.id] : list.filter((i) => i !== r.id))} />{r.name}</label>)}</div></div>
-  } else if (x.t === 'bool') return <div className="field"><span className="label">{x.label}</span><label className="check"><input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} />Yes</label></div>
+    return <div className="field wide" role="group" aria-label={x.label}><span className="label">{x.label}</span><div className="chips">{people.map((r) => <label key={r.id}><input type="checkbox" disabled={off} checked={list.includes(r.id)} onChange={(e) => set(e.target.checked ? [...list, r.id] : list.filter((i) => i !== r.id))} />{r.name}</label>)}</div></div>
+  } else if (x.t === 'bool') return <div className="field"><span className="label">{x.label}</span><label className="check"><input type="checkbox" disabled={off} checked={!!v} onChange={(e) => set(e.target.checked)} />Yes</label></div>
   else {
     const type = { money: 'number', num: 'number', tel: 'tel', email: 'email', date: 'date', time: 'time', month: 'month' }[x.t] || 'text'
     control = <input {...p} type={type} value={v ?? ''} onChange={on} onWheel={(e) => type === 'number' && e.currentTarget.blur()} {...(type === 'number' ? { min: x.min ?? 0, max: x.max, step: 'any', inputMode: 'decimal' } : {})} list={x.list && `${id}-l`} />

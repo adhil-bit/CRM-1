@@ -51,10 +51,10 @@ export function sample() {
     ['Kitchen 3D views', 'p-5', 'e-3', 'High', d(-6), d(4), 'Under Review', 85, ['e-1'], null, true],
     ['Appliance list from client', 'p-5', 'e-3', 'Low', d(-3), d(12), 'On Hold', 10, [], null, false],
   ])
-  const visits = rows('v', ['purpose', 'project', 'assignee', 'date', 'time', 'location', 'report', 'issues', 'follow_up'], [
-    ['Snag inspection', 'p-2', 'e-4', d(1), '10:30', 'Beach Road, Kozhikode', null, null, null],
-    ['Counter fitting check', 'p-4', 'e-4', d(2), '15:00', 'Payyambalam, Kannur', null, null, null],
-    ['Client walkthrough', 'p-1', 'e-1', d(6), '11:00', 'Kakkanad, Kochi', null, null, null],
+  const visits = rows('v', ['purpose', 'project', 'assignee', 'date', 'time', 'location', 'report', 'issues', 'follow_up', 'pin'], [
+    ['Snag inspection', 'p-2', 'e-4', d(1), '10:30', 'Beach Road, Kozhikode', null, null, null, '11.262600,75.767300'],
+    ['Counter fitting check', 'p-4', 'e-4', d(2), '15:00', 'Payyambalam, Kannur', null, null, null, '11.868900,75.355500'],
+    ['Client walkthrough', 'p-1', 'e-1', d(6), '11:00', 'Kakkanad, Kochi', null, null, null, '10.015900,76.341900'],
     ['Damp survey', 'p-3', 'e-2', d(-7), '09:30', 'Pala, Kottayam', 'North wall damp up to 60 cm.', 'Needs waterproofing before plaster.', d(8)],
     ['Site measurement', 'p-5', 'e-3', d(-13), '16:00', 'Edappally, Kochi', 'Measured. Gas line to be moved.', null, null],
   ])

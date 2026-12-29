@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as C from '../src/lib/calc.js'
+import * as P from '../src/lib/places.js'
 import { TABLES } from '../src/lib/schema.js'
 import { toCSV } from '../src/lib/export.js'
 
@@ -45,3 +46,12 @@ test('floor plan fills the space without overlap', () => {
   for (const a of r) for (const b of r) if (a !== b) assert.ok(a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01)
 })
 test('CSV text cannot run as a formula', () => assert.equal(toCSV(['a'], [['=1+1'], [-5], ['x,"y"']]), 'a\r\n\'=1+1\r\n-5\r\n"x,""y"""'))
+
+test('map links and coordinates are read, and shared as a Google Maps link', () => {
+  const ok = [['10.0159, 76.3419', 10.0159, 76.3419], ['https://www.google.com/maps/place/X/@9.9,76.2,17z/data=!3m1!8m2!3d9.931233!4d76.267303', 9.931233, 76.267303], ['https://www.google.com/maps/@11.2588,75.7804,15z', 11.2588, 75.7804],
+    ['https://maps.google.com/?q=11.25%2C75.78', 11.25, 75.78], ['https://www.openstreetmap.org/?mlat=9.70&mlon=76.68#map=16/9.70/76.68', 9.7, 76.68], ['geo:10.5,76.2', 10.5, 76.2], [P.shareUrl('10.015900,76.341900'), 10.0159, 76.3419]]
+  for (const [t, lat, lng] of ok) assert.deepEqual(P.readPlace(t), { lat, lng }, t)
+  for (const t of ['Kakkanad, Kochi', 'https://maps.app.goo.gl/abc123', '95.5,76.2', '', 'P-101 12']) assert.equal(P.readPlace(t), null, t)
+  assert.equal(P.shareUrl('10.015900,76.341900'), 'https://www.google.com/maps/search/?api=1&query=10.0159,76.3419')
+  assert.equal(P.shareUrl('javascript:1'), '')
+})

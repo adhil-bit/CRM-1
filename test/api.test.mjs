@@ -65,6 +65,12 @@ test('an employee only reaches the sections they were given', async () => {
   assert.equal((await site('PATCH', `/tasks/${task.id}`, { status: 'In Progress' })).status, 200)
   for (const [m, p, b] of [['POST', '/visits', { purpose: 'x', date: '2026-12-29' }], ['PATCH', `/projects/${project.id}`, { quoted: 1 }], ['DELETE', `/projects/${project.id}`], ['PATCH', `/team/${faisal.id}`, { admin: true }], ['POST', '/salaries', { employee: me, basic: 1 }], ['POST', `/team/${me}/invite`]]) assert.equal((await site(m, p, b)).status, 403, `${m} ${p}`)
 })
+test('a visit keeps its map pin and refuses a broken one', async () => {
+  const v = (await admin('POST', '/visits', { purpose: 'Check', date: '2026-12-30', pin: '10.015900,76.341900' })).body
+  assert.equal(v.pin, '10.015900,76.341900')
+  assert.equal((await admin('PATCH', `/visits/${v.id}`, { pin: '"><script>' })).status, 400)
+  assert.equal((await admin('PATCH', `/visits/${v.id}`, { pin: '' })).body.pin, null)
+})
 test('files are private and survive a round trip', async () => {
   const data = new Uint8Array(randomBytes(2500000))
   const f = (await admin('POST', `/files?tbl=projects&record=${project.id}&name=plan%22.pdf`, data)).body

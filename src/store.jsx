@@ -4,6 +4,7 @@ import { can as allowed } from './lib/rules.js'
 import { local } from './lib/local.js'
 import { api } from './lib/api.js'
 import { materialCost, payrollRow, progress } from './lib/calc.js'
+import { shareUrl } from './lib/places.js'
 import * as F from './lib/format.js'
 
 export const STUDIO = __STUDIO__
@@ -89,6 +90,7 @@ export function valueOf(s, entity, row, k) {
   const x = fieldOf(entity, k), v = row[k]
   if (x.t === 'ref') return s.nameOf(x.ref, v)
   if (x.t === 'refs') return (v || []).map((id) => s.nameOf(x.ref, id)).filter(Boolean).join(', ')
+  if (x.t === 'place') return shareUrl(v)
   if (x.t === 'bool') return v ? 'Yes' : 'No'
   if (x.t === 'money' || x.t === 'num') return v === null || v === undefined ? null : Number(v)
   return v ?? ''

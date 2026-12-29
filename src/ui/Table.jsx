@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LuCopy, LuFileSpreadsheet, LuPlus, LuSearch, LuArrowUp, LuArrowDown } from 'react-icons/lu'
+import { LuCopy, LuFileSpreadsheet, LuPlus, LuSearch, LuArrowUp, LuArrowDown, LuMapPin } from 'react-icons/lu'
 import { ENTITIES, TONE } from '../lib/schema.js'
 import { toCSV, toXLSX, saveFile } from '../lib/export.js'
 import { fieldOf, isNumber, show, useStore, valueOf } from '../store.jsx'
@@ -31,6 +31,7 @@ export function Grid({ cols, rows, foot, onRow, empty = 'Nothing here yet.' }) {
             {r.cells.map((v, i) => <td key={i} data-l={cols[i].label} className={cls(i, v)}>
               {i === 0 && onRow ? <button type="button" className="rowname" onClick={(e) => { e.stopPropagation(); onRow(r) }}>{show(cols[i].t, v) || 'Untitled'}</button>
                 : cols[i].t === 'status' ? <Status v={v} />
+                : cols[i].t === 'place' ? v && <a className="maplink" href={v} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}><LuMapPin aria-hidden />Open map</a>
                 : cols[i].t === 'pct' ? <span className="pct"><Bar v={v} />{v}%</span>
                 : show(cols[i].t, v)}</td>)}
           </tr>))}</tbody>
@@ -56,7 +57,7 @@ export default function Records({ entity }) {
   const [q, setQ] = useState(''), [status, setStatus] = useState('')
   const statusField = e.status && e.fields.find((x) => x.k === e.status)
   const cols = e.cols.map((k) => { const x = fieldOf(entity, k); return { ...x, t: k === e.status ? 'status' : x.t } })
-  const match = (r) => { const text = e.fields.map((x) => valueOf(s, entity, r, x.k)).join(' ').toLowerCase(); return q.toLowerCase().split(/\s+/).every((w) => text.includes(w)) }
+  const match = (r) => { const text = e.fields.filter((x) => x.t !== 'place').map((x) => valueOf(s, entity, r, x.k)).join(' ').toLowerCase(); return q.toLowerCase().split(/\s+/).every((w) => text.includes(w)) }
   const list = s.db[entity].filter((r) => (!status || r[e.status] === status) && (!q || match(r)))
     .sort((a, b) => (b.date || b.created_at || '').localeCompare(a.date || a.created_at || ''))
   const rows = list.map((r) => ({ id: r.id, row: r, cells: e.cols.map((k) => valueOf(s, entity, r, k)) }))
