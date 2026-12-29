@@ -11,6 +11,9 @@ if (existsSync('.env')) {
 }
 const serve = process.argv.includes('--serve')
 const single = process.argv.includes('--single')
+// On Vercel, use sample data until vercel.json sends /api to the Cloudflare Worker.
+const connected = !!JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites?.length
+const demo = env.DEMO === '1' || (!!env.VERCEL && !connected)
 const studio = env.STUDIO_NAME || 'Arkon Interiors'
 const options = {
   entryPoints: { app: 'src/main.jsx' },
@@ -23,7 +26,7 @@ const options = {
   sourcemap: serve,
   define: {
     'process.env.NODE_ENV': serve ? '"development"' : '"production"',
-    __DEMO__: env.DEMO === '1' ? 'true' : 'false',
+    __DEMO__: String(demo),
     __STUDIO__: JSON.stringify(studio),
   },
 }

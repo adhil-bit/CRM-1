@@ -25,7 +25,7 @@ DEMO=1 npm run build      # sample-data version with no server
 ## How it is hosted
 
 1. **Cloudflare:** `npm run build` makes `dist-worker/worker.js`. It needs a D1 database bound with the name `DB`. Tables are created on the first request.
-2. **Vercel:** builds this repo and sends `/api/*` to the Worker (see `rewrites` in `vercel.json`).
+2. **Vercel:** builds this repo and sends `/api/*` to the Worker (see `rewrites` in `vercel.json`). Until that rewrite is added, the site runs on sample data.
 3. **First admin:** run the two lines from `node worker/first-admin.mjs` in the D1 console. It also prints the one-time setup link.
 
 Change the studio name with the `STUDIO_NAME` environment variable.
