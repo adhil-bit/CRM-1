@@ -1,8 +1,8 @@
 # Handoff: Studio CRM (Arkon Interiors)
 
-Read this first when you continue the project in a new chat or in VS Code. It says what exists, what is unfinished, and the rules to keep.
+Read this first when you continue the project in a new chat, another Claude account, or VS Code. It says what exists, what is unfinished, and the rules to keep.
 
-Last updated: 29 Dec 2026
+Last updated: 30 Dec 2026
 
 | | |
 |---|---|
@@ -14,9 +14,22 @@ Last updated: 29 Dec 2026
 | Design guide and feature ideas | [DESIGN.md](DESIGN.md) |
 | How money, logins and maps work | [README.md](README.md) |
 
+## Switching to another Claude account
+
+All finished work is on GitHub, so nothing is lost when credits run out. The live site, Vercel and Cloudflare do not depend on any Claude account and keep running.
+
+1. **Sign in** to the other Claude account and start a new chat.
+2. **Connect GitHub** in that account, using the same GitHub login (`adhil-bit`). If Claude says it cannot reach the repo, give the Claude app access to `CRM-1` [here](https://github.com/apps/claude/installations/select_target).
+3. **For work in your browser** (Cloudflare or Vercel pages), sign in to the Claude Chrome extension with the new account too. Stay signed in to Cloudflare and Vercel as before.
+4. **Attach this file** and paste the message below.
+
+What does not move across: the old chat, the private preview page made in it, and anything that was not pushed to GitHub yet. Look at the last commit on GitHub to see where the work stopped.
+
+To make credits last longer, start a new chat for each feature and ask for one feature at a time.
+
 ## Message to paste into the new chat
 
-> Continue my CRM project: https://github.com/adhil-bit/CRM-1. Read HANDOFF.md, README.md and DESIGN.md before changing anything. Follow the rules in HANDOFF.md, run `npm test` before every push, and tell me before you do anything that costs money or deletes data. First job: _write what you want here_.
+> Continue my CRM project: https://github.com/adhil-bit/CRM-1. Read HANDOFF.md, README.md and DESIGN.md before changing anything. Follow the rules in HANDOFF.md, run `npm test` before every push, push and update HANDOFF.md after each finished piece, and tell me before you do anything that costs money or deletes data. First job: _write what you want here_.
 
 ## What it is
 
@@ -29,6 +42,8 @@ An app for an interior design studio in Kerala, India. It has the features of an
 **The live site is in demo mode.** It shows made-up data, has no login, and saves changes only in each person's own browser. Do not put real client data in it yet.
 
 It is in demo mode because the API is not online. `build.mjs` switches to demo on Vercel while `vercel.json` has no `rewrites`. Adding the rewrite in step 2 below turns on the real login and database.
+
+Checked on 30 Dec 2026: the database `studio-crm` exists but is empty, and Cloudflare has no Worker yet.
 
 The API has passed its tests on a local SQLite database. It has not run on Cloudflare itself yet, so test it there after the first deploy.
 
@@ -46,13 +61,13 @@ npx wrangler deploy
 
 Or from the Cloudflare website: Workers & Pages > Create > Connect GitHub > `CRM-1`. Name it `studio-crm`, leave the build command empty, and use `npx wrangler deploy` as the deploy command. This was started: Cloudflare is authorised on GitHub, but the installation on `CRM-1` was waiting for the owner to confirm their identity on GitHub.
 
-Then open `https://studio-crm.<your-subdomain>.workers.dev/api/all`. It should answer `{"error":"Sign in to continue."}`. That first visit also creates the tables.
+Then open `https://studio-crm.adhilashdev.workers.dev/api/all`. It should answer `{"error":"Sign in to continue."}`. That first visit also creates the tables.
 
-**2. Send the site's API calls to it.** Add this to `vercel.json` with the real address, then commit and push:
+**2. Send the site's API calls to it.** Add this to `vercel.json` (use the address Cloudflare shows, if it is different), then commit and push:
 
 ```json
 "rewrites": [
-  { "source": "/api/:path*", "destination": "https://studio-crm.<your-subdomain>.workers.dev/api/:path*" }
+  { "source": "/api/:path*", "destination": "https://studio-crm.adhilashdev.workers.dev/api/:path*" }
 ]
 ```
 
@@ -127,6 +142,28 @@ ALTER TABLE visits ADD COLUMN new_field TEXT;
 6. **Maps need no key.** Keep the OpenStreetMap credit visible and do not search on every keystroke, because the free service does not allow it.
 7. **Follow DESIGN.md** for colours, wording and layout. Check light, dark and a 390 px wide phone.
 8. **Demo mode must keep working**, because the live site uses it until the database is connected.
+9. **Push after each finished piece of work** and update "Current state" and "Work log" in this file, so another account can take over at any time.
+
+## Decisions already made
+
+- Base version first, extra features later, one at a time.
+- Website on Vercel, database and logins on Cloudflare.
+- Own design. The Aurandus admin was only a style reference, so do not copy it.
+- Maps must stay free, with no API key.
+- Site visits hold the map pin. Projects and clients do not have one yet.
+
+## Before a business uses it for real
+
+- Connect the database and login (see above).
+- Vercel's free Hobby plan is for personal, non-commercial use. Move to Vercel Pro, or host the website on Cloudflare too. `worker/index.js` can already serve the site if `dist` is added to `wrangler.toml` as an assets folder with the binding `ASSETS`. That has not been tried on Cloudflare yet.
+- Set up regular database backups, for example `npx wrangler d1 export studio-crm --remote --output backup.sql`. Keep the backup out of the repo.
+
+## Tips for an AI assistant
+
+- `npm test` needs no packages, so it runs even where `npm install` is blocked.
+- If the npm registry is blocked in a Claude cloud workspace, look for React, react-icons and esbuild in `/opt/npm-tools/node_modules` and link them into `node_modules`. Leaflet can be cloned from its GitHub tag `v1.9.4` and bundled from `src/Leaflet.js` to `dist/leaflet-src.js`. Do not commit any of this.
+- Google Fonts and map pictures may not load in that workspace. Check those on the live site.
+- Leave passwords, codes and identity checks on GitHub, Vercel and Cloudflare to the owner.
 
 ## Known limits
 
@@ -147,3 +184,11 @@ The owner asked for the base version first and these later. How each should look
 4. Calendar of visits and deadlines
 5. Search across everything
 6. Call and WhatsApp buttons
+
+## Work log
+
+| Date | Done |
+|---|---|
+| 29 Dec 2026 | Base version built and tested. Cloudflare database created. Vercel project created, site live in demo mode |
+| 29 Dec 2026 | Site visits: map pin, place search, current location, share link |
+| 30 Dec 2026 | No code changes. Status checked and this file updated for switching accounts |
